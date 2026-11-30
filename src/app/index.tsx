@@ -1,98 +1,68 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { getSetting } from "../db/progressRepository";
+const MENU = [
+  { label: "Letters", emoji: "🔤", route: "/alphabet", color: "#FF8A65" },
+  { label: "Numbers", emoji: "🔢", route: "/numbers", color: "#4DB6AC" },
+  { label: "Games", emoji: "🎮", route: "/games", color: "#7986CB" },
+  { label: "Stars", emoji: "⭐", route: "/progress", color: "#FFD54F" },
+] as const;
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
+export default function Home() {
+  const router = useRouter();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    getSetting("onboarded").then((v) =>
+      v ? setReady(true) : router.replace("/welcome"),
     );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+  }, []);
+  if (!ready) return null;
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <View style={s.container}>
+      <Text style={s.title}>LittleSteps</Text>
+      <View style={s.grid}>
+        {MENU.map((m) => (
+          <Pressable
+            key={m.label}
+            style={[s.card, { backgroundColor: m.color }]}
+            onPress={() => router.push(m.route)}
+          >
+            <Text style={s.emoji}>{m.emoji}</Text>
+            <Text style={s.label}>{m.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Pressable style={s.parent} onPress={() => router.push("/parent")}>
+        <Text>🔒 Parents</Text>
+      </Pressable>
+    </View>
   );
 }
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
-const styles = StyleSheet.create({
+const s = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    backgroundColor: "#FFF8E1",
+    alignItems: "center",
+    paddingTop: 80,
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+  title: { fontSize: 40, fontWeight: "800", marginBottom: 30 },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: 16,
+    padding: 16,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  card: {
+    width: 150,
+    height: 150,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  emoji: { fontSize: 56 },
+  label: { fontSize: 22, fontWeight: "700", color: "#fff", marginTop: 6 },
+  parent: { position: "absolute", bottom: 40, right: 24, padding: 10 },
 });
