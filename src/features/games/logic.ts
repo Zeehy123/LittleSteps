@@ -1,5 +1,5 @@
+import { IMAGES } from "../../data/imageMap";
 import { LETTERS } from "../../data/letters";
-
 export type GameType = "letters" | "numbers" | "case";
 export type Question = {
   key?: string;
@@ -7,6 +7,7 @@ export type Question = {
   speak: string; // what we say aloud
   options: string[];
   answer: string;
+  image?: number;
 };
 
 function shuffle<T>(arr: T[]): T[] {
@@ -34,6 +35,7 @@ function letterQuestion(): Question {
       item.letter,
     ),
     answer: item.letter,
+    image: IMAGES[item.letter.toLowerCase()],
   };
 }
 

@@ -147,6 +147,17 @@ export default function Parent() {
       <Pressable style={[s.btn, s.danger]} onPress={confirmReset}>
         <Text style={s.btnText}>Reset progress</Text>
       </Pressable>
+      <Text
+        style={{
+          fontSize: 12,
+          color: "#666",
+          marginTop: 24,
+          textAlign: "center",
+          paddingHorizontal: 24,
+        }}
+      >
+        Illustrations: OpenMoji (openmoji.org), licensed CC BY-SA 4.0.
+      </Text>
     </ScrollView>
   );
 }

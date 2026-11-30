@@ -2,7 +2,7 @@ import BackButton from "@/components/BackButton";
 import NavArrows from "@/components/NavArrows";
 import { markLearned } from "@/db/progressRepository";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Image, Pressable, StyleSheet, Text } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -10,6 +10,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import Screen from "../components/Screen";
+import { IMAGES } from "../data/imageMap";
 import { LETTERS } from "../data/letters";
 import { speak, stopSpeaking } from "../services/audio";
 import { PALETTE, fonts } from "../theme";
@@ -52,7 +53,15 @@ export default function Alphabet() {
             {item.letter}
             {item.letter.toLowerCase()}
           </Text>
-          <Text style={s.emoji}>{item.emoji}</Text>
+          {IMAGES[item.letter.toLowerCase()] ? (
+            <Image
+              source={IMAGES[item.letter.toLowerCase()]}
+              style={s.image}
+              resizeMode="contain"
+            />
+          ) : (
+            <Text style={s.emoji}>{item.emoji}</Text>
+          )}
           <Text style={s.word}>{item.word}</Text>
         </Animated.View>
       </Pressable>
@@ -86,6 +95,7 @@ const s = StyleSheet.create({
     color: "#fff",
   },
   emoji: { fontSize: 80, marginVertical: 8 },
+  image: { width: 130, height: 130, marginVertical: 8 },
   word: {
     fontSize: 32,
     fontWeight: "700",

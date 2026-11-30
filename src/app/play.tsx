@@ -1,7 +1,7 @@
 import Confetti from "@/components/Confetti";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import Screen from "../components/Screen";
 import { saveGameResult } from "../db/progressRepository";
 import { buildRound, GameType, starsFor } from "../features/games/logic";
@@ -96,19 +96,27 @@ export default function Play() {
         {qi + 1} / {round.length}
       </Text>
 
-      <Pressable onPress={() => speak(q.speak)}>
-        <Text
-          style={[
-            s.display,
-            gameType === "case" && {
-              fontSize: 120,
-              fontFamily: fonts.bold,
-              color: "#FF6B6B",
-            },
-          ]}
-        >
-          {q.display}
-        </Text>
+      <Pressable onPress={() => speak(q.speak, q.key)}>
+        {q.image ? (
+          <Image
+            source={q.image}
+            style={{ width: 170, height: 170 }}
+            resizeMode="contain"
+          />
+        ) : (
+          <Text
+            style={[
+              s.display,
+              gameType === "case" && {
+                fontSize: 120,
+                fontFamily: fonts.bold,
+                color: "#FF6B6B",
+              },
+            ]}
+          >
+            {q.display}
+          </Text>
+        )}
       </Pressable>
 
       <View style={s.options}>
