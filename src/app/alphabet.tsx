@@ -1,19 +1,19 @@
 import BackButton from "@/components/BackButton";
 import NavArrows from "@/components/NavArrows";
 import { markLearned } from "@/db/progressRepository";
-import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSequence,
   withSpring,
 } from "react-native-reanimated";
+import Screen from "../components/Screen";
 import { LETTERS } from "../data/letters";
 import { speak, stopSpeaking } from "../services/audio";
+import { PALETTE, fonts } from "../theme";
 export default function Alphabet() {
-  const router = useRouter();
   const [index, setIndex] = useState(0);
   const item = LETTERS[index];
 
@@ -24,7 +24,10 @@ export default function Alphabet() {
 
   const hear = () => {
     scale.value = withSequence(withSpring(1.12), withSpring(1));
-    speak(`${item.letter}. ${item.letter} is for ${item.word}`);
+    speak(
+      `${item.letter}. ${item.letter} is for ${item.word}`,
+      `letter_${item.letter.toLowerCase()}`,
+    );
   };
 
   useEffect(() => {
@@ -34,11 +37,17 @@ export default function Alphabet() {
   }, [index]);
 
   return (
-    <View style={s.container}>
+    <Screen colors={["#FFF3BF", "#FFD8A8"]} style={s.container}>
       <BackButton />
 
       <Pressable onPress={hear}>
-        <Animated.View style={[s.card, cardStyle]}>
+        <Animated.View
+          style={[
+            s.card,
+            cardStyle,
+            { backgroundColor: PALETTE[index % PALETTE.length] },
+          ]}
+        >
           <Text style={s.letter}>
             {item.letter}
             {item.letter.toLowerCase()}
@@ -53,14 +62,13 @@ export default function Alphabet() {
       </Text>
 
       <NavArrows index={index} total={LETTERS.length} onChange={setIndex} />
-    </View>
+    </Screen>
   );
 }
 
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFF8E1",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -68,12 +76,21 @@ const s = StyleSheet.create({
   card: {
     width: 280,
     paddingVertical: 30,
-    backgroundColor: "#FF8A65",
     borderRadius: 32,
     alignItems: "center",
   },
-  letter: { fontSize: 96, fontWeight: "800", color: "#fff" },
+  letter: {
+    fontSize: 96,
+    fontWeight: "800",
+    fontFamily: fonts.bold,
+    color: "#fff",
+  },
   emoji: { fontSize: 80, marginVertical: 8 },
-  word: { fontSize: 32, fontWeight: "700", color: "#fff" },
+  word: {
+    fontSize: 32,
+    fontWeight: "700",
+    fontFamily: fonts.bold,
+    color: "#fff",
+  },
   count: { marginTop: 20, fontSize: 18 },
 });

@@ -26,6 +26,7 @@ function makeGate() {
 const GAME_NAMES: Record<string, string> = {
   letters: "Match the Letter",
   numbers: "Count and Pick",
+  case: "Big & Small",
 };
 
 export default function Parent() {

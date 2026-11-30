@@ -1,7 +1,6 @@
 import BackButton from "@/components/BackButton";
 import NavArrows from "@/components/NavArrows";
 import { markLearned } from "@/db/progressRepository";
-import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
@@ -10,12 +9,13 @@ import Animated, {
   withSequence,
   withSpring,
 } from "react-native-reanimated";
+import Screen from "../components/Screen";
 import { NUMBERS } from "../data/numbers";
 import { speak, stopSpeaking } from "../services/audio";
+import { PALETTE, fonts } from "../theme";
 const OBJECTS = ["🍎", "⭐", "🐟", "🎈", "🐱", "🍪"];
 
 export default function Numbers() {
-  const router = useRouter();
   const [index, setIndex] = useState(0);
   const [counted, setCounted] = useState(0);
   const item = NUMBERS[index];
@@ -28,7 +28,7 @@ export default function Numbers() {
 
   useEffect(() => {
     setCounted(0);
-    speak(`${item.value}. ${item.word}`);
+    speak(`${item.value}. ${item.word}`, `number_${item.value}`);
     return () => stopSpeaking();
   }, [index]);
 
@@ -39,17 +39,23 @@ export default function Numbers() {
     if (next === item.value) {
       markLearned("number", String(item.value)).catch(console.error);
       scale.value = withSequence(withSpring(1.25), withSpring(1));
-      speak(`${next}! ${item.word}`);
+      speak(String(next), `number_${next}`);
     } else {
-      speak(String(next));
+      speak(`${next}! ${item.word}`, `number_${next}`);
     }
   };
 
   return (
-    <View style={s.container}>
+    <Screen colors={["#C5F6FA", "#D0EBFF"]} style={s.container}>
       <BackButton />
 
-      <Animated.View style={[s.card, numStyle]}>
+      <Animated.View
+        style={[
+          s.card,
+          numStyle,
+          { backgroundColor: PALETTE[index % PALETTE.length] },
+        ]}
+      >
         <Text style={s.number}>{item.value}</Text>
         <Text style={s.word}>{item.word}</Text>
       </Animated.View>
@@ -67,14 +73,13 @@ export default function Numbers() {
       </View>
 
       <NavArrows index={index} total={NUMBERS.length} onChange={setIndex} />
-    </View>
+    </Screen>
   );
 }
 
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#E0F7FA",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -82,12 +87,21 @@ const s = StyleSheet.create({
   card: {
     width: 220,
     paddingVertical: 20,
-    backgroundColor: "#4DB6AC",
     borderRadius: 32,
     alignItems: "center",
   },
-  number: { fontSize: 100, fontWeight: "800", color: "#fff" },
-  word: { fontSize: 28, fontWeight: "700", color: "#fff" },
+  number: {
+    fontSize: 100,
+    fontWeight: "800",
+    fontFamily: fonts.bold,
+    color: "#fff",
+  },
+  word: {
+    fontSize: 28,
+    fontWeight: "700",
+    fontFamily: fonts.bold,
+    color: "#fff",
+  },
   hint: { marginTop: 16, fontSize: 18 },
   objects: {
     flexDirection: "row",

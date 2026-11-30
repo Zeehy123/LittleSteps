@@ -1,7 +1,8 @@
 import { LETTERS } from "../../data/letters";
 
-export type GameType = "letters" | "numbers";
+export type GameType = "letters" | "numbers" | "case";
 export type Question = {
+  key?: string;
   display: string; // what the child sees
   speak: string; // what we say aloud
   options: string[];
@@ -25,6 +26,7 @@ function pickOptions(pool: string[], correct: string, total = 3): string[] {
 function letterQuestion(): Question {
   const item = LETTERS[Math.floor(Math.random() * LETTERS.length)];
   return {
+    key: `ask_start_${item.letter.toLowerCase()}`,
     display: item.emoji,
     speak: `Which letter does ${item.word} start with?`,
     options: pickOptions(
@@ -39,6 +41,7 @@ function numberQuestion(): Question {
   const n = Math.floor(Math.random() * 10) + 1; // 1-10 for v1
   const emoji = ["🍎", "⭐", "🐟", "🎈", "🐱"][Math.floor(Math.random() * 5)];
   return {
+    key: "how_many",
     display: emoji.repeat(n),
     speak: "How many can you count?",
     options: pickOptions(
@@ -48,12 +51,29 @@ function numberQuestion(): Question {
     answer: String(n),
   };
 }
+function caseQuestion(): Question {
+  const item = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+  const lower = item.letter.toLowerCase();
+  return {
+    key: "find_small",
+    display: item.letter,
+    speak: `Find the small letter for ${item.letter}`,
+    options: pickOptions(
+      LETTERS.map((l) => l.letter.toLowerCase()),
+      lower,
+    ),
+    answer: lower,
+  };
+}
+const makers = {
+  letters: letterQuestion,
+  numbers: numberQuestion,
+  case: caseQuestion,
+};
 
 export function buildRound(type: GameType, count = 5): Question[] {
-  const make = type === "letters" ? letterQuestion : numberQuestion;
-  return Array.from({ length: count }, make);
+  return Array.from({ length: count }, makers[type]);
 }
-
 // Stars are based on first-try correct answers
 export function starsFor(correct: number, total: number): number {
   if (correct === total) return 3;

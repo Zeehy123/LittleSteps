@@ -1,18 +1,22 @@
+import Confetti from "@/components/Confetti";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Screen from "../components/Screen";
 import { saveGameResult } from "../db/progressRepository";
 import { buildRound, GameType, starsFor } from "../features/games/logic";
 import { speak, stopSpeaking } from "../services/audio";
+import { fonts, PALETTE } from "../theme";
 export default function Play() {
   const router = useRouter();
   const { type } = useLocalSearchParams<{ type: GameType }>();
-  const gameType: GameType = type === "numbers" ? "numbers" : "letters";
-
+  const gameType: GameType =
+    type === "numbers" || type === "case" ? type : "letters";
   const [round, setRound] = useState(() => buildRound(gameType));
   const [qi, setQi] = useState(0);
   const [score, setScore] = useState(0);
   const [missed, setMissed] = useState(false);
+
   const [wrong, setWrong] = useState<string[]>([]);
   const [locked, setLocked] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -22,7 +26,7 @@ export default function Play() {
   const stars = starsFor(score, round.length);
 
   useEffect(() => {
-    if (!finished) speak(q.speak);
+    if (!finished) speak(q.speak, q.key);
     return () => stopSpeaking();
   }, [qi, round]);
 
@@ -38,7 +42,7 @@ export default function Play() {
     if (opt === q.answer) {
       setLocked(true);
       if (!missed) setScore((s) => s + 1);
-      speak("Great job!");
+      speak("Great job!", "great__job");
       timer.current = setTimeout(() => {
         setQi((i) => i + 1);
         setMissed(false);
@@ -48,7 +52,7 @@ export default function Play() {
     } else {
       setMissed(true);
       setWrong((w) => [...w, opt]);
-      speak("Try again");
+      speak("Try again", "try_again");
     }
   };
 
@@ -66,7 +70,8 @@ export default function Play() {
   }, [finished]);
   if (finished) {
     return (
-      <View style={s.container}>
+      <Screen colors={["#FFF3BF", "#D3F9D8"]} style={s.container}>
+        {stars > 0 && <Confetti />}
         <Text style={s.title}>All done! 🎉</Text>
         <Text style={s.stars}>{"⭐".repeat(stars) || "💪"}</Text>
         <Text style={s.sub}>
@@ -78,12 +83,12 @@ export default function Play() {
         <Pressable style={s.btn} onPress={() => router.replace("/")}>
           <Text style={s.btnText}>🏠 Home</Text>
         </Pressable>
-      </View>
+      </Screen>
     );
   }
 
   return (
-    <View style={s.container}>
+    <Screen colors={["#FFF3BF", "#D3F9D8"]} style={s.container}>
       <Pressable onPress={() => router.back()} style={s.back}>
         <Text style={s.backText}>⬅️</Text>
       </Pressable>
@@ -92,16 +97,31 @@ export default function Play() {
       </Text>
 
       <Pressable onPress={() => speak(q.speak)}>
-        <Text style={s.display}>{q.display}</Text>
+        <Text
+          style={[
+            s.display,
+            gameType === "case" && {
+              fontSize: 120,
+              fontFamily: fonts.bold,
+              color: "#FF6B6B",
+            },
+          ]}
+        >
+          {q.display}
+        </Text>
       </Pressable>
 
       <View style={s.options}>
-        {q.options.map((opt) => (
+        {q.options.map((opt, idx) => (
           <Pressable
             key={opt}
             onPress={() => onPick(opt)}
             style={[
               s.option,
+              {
+                backgroundColor: PALETTE[(idx * 3 + qi) % PALETTE.length],
+                borderColor: "#fff",
+              },
               wrong.includes(opt) && s.wrong,
               locked && opt === q.answer && s.right,
             ]}
@@ -110,14 +130,13 @@ export default function Play() {
           </Pressable>
         ))}
       </View>
-    </View>
+    </Screen>
   );
 }
 
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFF8E1",
     alignItems: "center",
     justifyContent: "center",
     gap: 20,
@@ -138,11 +157,11 @@ const s = StyleSheet.create({
     borderWidth: 3,
     borderColor: "#ddd",
   },
-  optionText: { fontSize: 40, fontWeight: "800" },
+  optionText: { fontSize: 40, fontWeight: "800", fontFamily: fonts.bold },
   wrong: { backgroundColor: "#FFCDD2", borderColor: "#E57373", opacity: 0.6 },
   right: { backgroundColor: "#C8E6C9", borderColor: "#66BB6A" },
-  title: { fontSize: 36, fontWeight: "800" },
-  stars: { fontSize: 56 },
+  title: { fontSize: 36, fontWeight: "800", fontFamily: fonts.bold },
+  stars: { fontSize: 56, fontFamily: fonts.bold },
   sub: { fontSize: 20 },
   btn: {
     backgroundColor: "#7986CB",
@@ -150,5 +169,10 @@ const s = StyleSheet.create({
     paddingHorizontal: 32,
     borderRadius: 28,
   },
-  btnText: { color: "#fff", fontSize: 20, fontWeight: "700" },
+  btnText: {
+    color: "#fff",
+    fontSize: 20,
+    fontWeight: "700",
+    fontFamily: fonts.bold,
+  },
 });
